@@ -11,11 +11,11 @@ alice  <- {"type":"LOGIN_OK","user":"alice","idle_timeout":30.0,"max_message_siz
 bob    -> {"type":"LOGIN","user":"bob","req":1}
 bob    <- {"type":"LOGIN_OK","user":"bob","idle_timeout":30.0,"max_message_size":4096,"req":1}
 alice  -> {"type":"LIST_ITEMS","req":2}
-alice  <- {"type":"ITEMS","items":[{"item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.993},{"item_id":2,"name":"Signed cricket bat","start_price":250,"min_increment":10,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":250,"status":"open","seconds_left":599.993}],"req":2}
+alice  <- {"type":"ITEMS","items":[{"item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.989},{"item_id":2,"name":"Signed cricket bat","start_price":250,"min_increment":10,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":250,"status":"open","seconds_left":599.989}],"req":2}
 alice  -> {"type":"WATCH","item_id":1,"req":3}
-alice  <- {"type":"WATCH_OK","item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.992,"req":3}
+alice  <- {"type":"WATCH_OK","item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.988,"req":3}
 bob    -> {"type":"WATCH","item_id":1,"req":2}
-bob    <- {"type":"WATCH_OK","item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.992,"req":2}
+bob    <- {"type":"WATCH_OK","item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.988,"req":2}
 
 # ERROR CASE 2: duplicate user name, unknown item
 mallory -> {"type":"LOGIN","user":"alice","req":1}
