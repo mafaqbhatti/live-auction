@@ -37,6 +37,6 @@ test_silent_connection_dropped_before_login (test_server_robustness.LivenessTest
 test_frozen_watcher_cannot_delay_other_clients (test_server_robustness.SlowClientTests) ... ok
 
 ----------------------------------------------------------------------
-Ran 37 tests in 19.658s
+Ran 37 tests in 20.353s
 
 OK
