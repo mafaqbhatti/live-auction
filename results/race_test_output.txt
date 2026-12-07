@@ -1,50 +1,50 @@
 RACE TEST  lock_mode=item  clients=100  rounds=20  crit_delay=0.0 ms
 round  kind         accepted  rejected  winner       final_bid  result
-1      same-amount  1         99        racer034     500        PASS
-2      distinct     5         95        racer029     1049       PASS
-3      same-amount  1         99        racer055     500        PASS
+1      same-amount  1         99        racer013     500        PASS
+2      distinct     8         92        racer029     1049       PASS
+3      same-amount  1         99        racer095     500        PASS
 4      distinct     3         97        racer082     1050       PASS
-5      same-amount  1         99        racer026     500        PASS
+5      same-amount  1         99        racer053     500        PASS
 6      distinct     4         96        racer063     1050       PASS
-7      same-amount  1         99        racer006     500        PASS
-8      distinct     2         98        racer046     1049       PASS
-9      same-amount  1         99        racer099     500        PASS
-10     distinct     6         94        racer050     1050       PASS
-11     same-amount  1         99        racer025     500        PASS
-12     distinct     2         98        racer064     1050       PASS
-13     same-amount  1         99        racer024     500        PASS
-14     distinct     8         92        racer044     1050       PASS
-15     same-amount  1         99        racer071     500        PASS
-16     distinct     4         96        racer009     1050       PASS
-17     same-amount  1         99        racer012     500        PASS
+7      same-amount  1         99        racer043     500        PASS
+8      distinct     2         98        racer005     1049       PASS
+9      same-amount  1         99        racer093     500        PASS
+10     distinct     9         91        racer050     1050       PASS
+11     same-amount  1         99        racer015     500        PASS
+12     distinct     4         96        racer064     1050       PASS
+13     same-amount  1         99        racer082     500        PASS
+14     distinct     6         94        racer044     1050       PASS
+15     same-amount  1         99        racer009     500        PASS
+16     distinct     2         98        racer071     1050       PASS
+17     same-amount  1         99        racer054     500        PASS
 18     distinct     4         96        racer055     1050       PASS
-19     same-amount  1         99        racer045     500        PASS
-20     distinct     7         93        racer002     1050       PASS
-serial reference replay: PASS  (20 items, 2000 bid decisions: 55 accepted / 1945 rejected, 0 closings)
+19     same-amount  1         99        racer004     500        PASS
+20     distinct     6         94        racer042     1050       PASS
+serial reference replay: PASS  (20 items, 2000 bid decisions: 58 accepted / 1942 rejected, 0 closings)
 OVERALL: PASS  (20/20 rounds passed)
 
 RACE TEST  lock_mode=global  clients=100  rounds=20  crit_delay=0.0 ms
 round  kind         accepted  rejected  winner       final_bid  result
-1      same-amount  1         99        racer031     500        PASS
-2      distinct     6         94        racer029     1049       PASS
-3      same-amount  1         99        racer088     500        PASS
-4      distinct     5         95        racer082     1050       PASS
-5      same-amount  1         99        racer013     500        PASS
-6      distinct     4         96        racer038     1050       PASS
-7      same-amount  1         99        racer042     500        PASS
-8      distinct     1         99        racer046     1049       PASS
-9      same-amount  1         99        racer067     500        PASS
-10     distinct     2         98        racer050     1050       PASS
-11     same-amount  1         99        racer055     500        PASS
-12     distinct     7         93        racer095     1050       PASS
-13     same-amount  1         99        racer007     500        PASS
-14     distinct     7         93        racer044     1050       PASS
-15     same-amount  1         99        racer098     500        PASS
-16     distinct     4         96        racer009     1050       PASS
-17     same-amount  1         99        racer067     500        PASS
-18     distinct     6         94        racer055     1050       PASS
-19     same-amount  1         99        racer063     500        PASS
+1      same-amount  1         99        racer001     500        PASS
+2      distinct     3         97        racer029     1049       PASS
+3      same-amount  1         99        racer071     500        PASS
+4      distinct     4         96        racer082     1050       PASS
+5      same-amount  1         99        racer008     500        PASS
+6      distinct     3         97        racer038     1050       PASS
+7      same-amount  1         99        racer030     500        PASS
+8      distinct     6         94        racer046     1049       PASS
+9      same-amount  1         99        racer003     500        PASS
+10     distinct     5         95        racer050     1050       PASS
+11     same-amount  1         99        racer024     500        PASS
+12     distinct     3         97        racer095     1050       PASS
+13     same-amount  1         99        racer031     500        PASS
+14     distinct     6         94        racer027     1050       PASS
+15     same-amount  1         99        racer027     500        PASS
+16     distinct     6         94        racer009     1050       PASS
+17     same-amount  1         99        racer005     500        PASS
+18     distinct     5         95        racer055     1050       PASS
+19     same-amount  1         99        racer004     500        PASS
 20     distinct     4         96        racer042     1050       PASS
-serial reference replay: PASS  (20 items, 2000 bid decisions: 56 accepted / 1944 rejected, 0 closings)
+serial reference replay: PASS  (20 items, 2000 bid decisions: 55 accepted / 1945 rejected, 0 closings)
 OVERALL: PASS  (20/20 rounds passed)
 
