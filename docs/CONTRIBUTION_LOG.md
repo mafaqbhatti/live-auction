@@ -1,31 +1,34 @@
-# Contribution log (signed by both partners)
+# Contribution log (signed by all team members)
 
 Project 2 - Live Auction Server - CSC-334
 
-| | Partner A | Partner B |
-|---|---|---|
-| Name | <<NAME_A>> | <<NAME_B>> |
-| Registration no. | <<REG_A>> | <<REG_B>> |
-| Primary responsibility (handout) | Protocol and server core: message format, connection threads, shared state and locking, bid validation, auction closing | Clients and verification: interactive client, watcher notifications, load generator, race test, latency and throughput measurements |
-
-Fill the table from your real Git history (`git log --author`) - it must describe what each of you actually did.
-
-| Date | Who | What was done | Files / commit |
+| | Partner A | Partner B | Partner C |
 |---|---|---|---|
-| <<DATE>> | <<A/B/both>> | Protocol table written together | docs/PROTOCOL.md |
-| <<DATE>> | <<A/B>> | <<...>> | <<...>> |
-| <<DATE>> | <<A/B>> | <<...>> | <<...>> |
+| Name | M Afaq Bhatti | Abdullah Tanveer | Abdul Moiz Usman |
+| Registration no. | SP23-BCS-046 | SP23-BCS-006 | SP23-BCS-003 |
+| Primary responsibility | Protocol, server core & concurrency: length-prefixed JSON framing, reader/writer connection threads, `global` vs `item` locking, atomic bid validation, idempotent deadline closing, audit logging | Clients, verification & test suite: client library, interactive CLI client, watcher notifications, serial reference log replayer, unit/integration/robustness tests | Load testing, benchmarking & reporting: multi-process load generator, 100-client race test, `crit0ms`/`crit1ms` benchmark suite, charts, transcript & report generation |
 
-Work done together (as required by the handout): protocol table, comparison of locking choices, design note.
+| Date | Who | What was done | Files / area |
+|---|---|---|---|
+| 2026-12-13 | All | Protocol specification and message table | `docs/PROTOCOL.md`, `items.json` |
+| 2026-12-13 | M Afaq Bhatti (A) | Framing, server connection threads, locking (`global`/`item`), atomic bids, closer thread, audit log | `auction/protocol.py`, `auction/core.py`, `auction/server.py`, `auction/audit.py` |
+| 2026-12-13 | Abdullah Tanveer (B) | Client library, interactive bidder CLI, serial baseline replayer, and test suite (37 tests) | `auction/client.py`, `tools/interactive_client.py`, `tools/serial_reference.py`, `tests/` |
+| 2026-12-13 | Abdul Moiz Usman (C) | Multi-process load generator, race test, benchmark runner, charts, transcript & report scripts | `tools/load_client.py`, `tools/race_test.py`, `tools/benchmark.py`, `tools/plot_results.py`, `tools/make_report.py`, `tools/make_transcript.py`, `run_all.sh` |
+| 2026-12-13 | All | WSL2 Ubuntu-22.04 full benchmark execution, hardware spec, and design note analysis | `docs/HARDWARE_SPEC.md`, `docs/DESIGN_NOTE.md`, `results/REPORT.md` |
 
-## Sources and tools used (the handout asks you to cite adapted ideas)
+Work done together: protocol table, comparison of locking choices, design note, and viva/demo preparation.
 
-* <<list any code, tutorials, books or AI tools you used, and for which part>>
+## Sources and tools used
+
+* Python 3.10 standard library (`socket`, `threading`, `multiprocessing`, `queue`, `json`, `unittest`) and `matplotlib` for benchmark charts.
+* WSL2 Ubuntu 22.04.5 LTS environment for running tests, race tests, and benchmarks.
 
 ## Declaration
 
 We confirm the above is accurate and that each of us can explain the whole system.
 
-Partner A: ______________________  Date: ____________
+Partner A (M Afaq Bhatti): ______________________  Date: ____________
 
-Partner B: ______________________  Date: ____________
+Partner B (Abdullah Tanveer): ____________________  Date: ____________
+
+Partner C (Abdul Moiz Usman): ____________________  Date: ____________
