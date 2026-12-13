@@ -1,0 +1,60 @@
+# Transcript of a live session (item 1 closes 4 s after server start)
+# '->' = sent by the client, '<-' = sent by the server, the left column is the client.
+
+# ERROR CASE 1: asking for something before logging in
+alice  -> {"type":"BID","item_id":1,"amount":100,"req":1}
+alice  <- {"type":"ERROR","code":"not_logged_in","message":"send LOGIN first","req":1}
+
+# normal start: login, list, watch
+alice  -> {"type":"LOGIN","user":"alice","req":1}
+alice  <- {"type":"LOGIN_OK","user":"alice","idle_timeout":30.0,"max_message_size":4096,"req":1}
+bob    -> {"type":"LOGIN","user":"bob","req":1}
+bob    <- {"type":"LOGIN_OK","user":"bob","idle_timeout":30.0,"max_message_size":4096,"req":1}
+alice  -> {"type":"LIST_ITEMS","req":2}
+alice  <- {"type":"ITEMS","items":[{"item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.993},{"item_id":2,"name":"Signed cricket bat","start_price":250,"min_increment":10,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":250,"status":"open","seconds_left":599.993}],"req":2}
+alice  -> {"type":"WATCH","item_id":1,"req":3}
+alice  <- {"type":"WATCH_OK","item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.992,"req":3}
+bob    -> {"type":"WATCH","item_id":1,"req":2}
+bob    <- {"type":"WATCH_OK","item_id":1,"name":"Vintage film camera","start_price":100,"min_increment":5,"current_bid":0,"high_bidder":null,"bid_count":0,"min_next_bid":100,"status":"open","seconds_left":3.992,"req":2}
+
+# ERROR CASE 2: duplicate user name, unknown item
+mallory -> {"type":"LOGIN","user":"alice","req":1}
+mallory <- {"type":"ERROR","code":"user_in_use","message":"that user name is already logged in","req":1}
+alice  -> {"type":"BID","item_id":99,"amount":100,"req":4}
+alice  <- {"type":"ERROR","code":"unknown_item","message":"no such item","req":4}
+
+# bidding: too low, accepted, equal bid loses, higher bid wins, cannot outbid yourself
+alice  -> {"type":"BID","item_id":1,"amount":90,"req":5}
+alice  <- {"type":"BID_REJECTED","item_id":1,"amount":90,"reason":"too_low","current_bid":0,"min_next_bid":100,"req":5}
+alice  -> {"type":"BID","item_id":1,"amount":100,"req":6}
+alice  <- {"type":"BID_UPDATE","item_id":1,"amount":100,"bidder":"alice","seq":1}
+alice  <- {"type":"BID_ACCEPTED","item_id":1,"amount":100,"seq":1,"req":6}
+bob    -> {"type":"BID","item_id":1,"amount":100,"req":3}
+bob    <- {"type":"BID_UPDATE","item_id":1,"amount":100,"bidder":"alice","seq":1}
+bob    <- {"type":"BID_REJECTED","item_id":1,"amount":100,"reason":"too_low","current_bid":100,"min_next_bid":105,"req":3}
+bob    -> {"type":"BID","item_id":1,"amount":105,"req":4}
+bob    <- {"type":"BID_UPDATE","item_id":1,"amount":105,"bidder":"bob","seq":2}
+bob    <- {"type":"BID_ACCEPTED","item_id":1,"amount":105,"seq":2,"req":4}
+bob    -> {"type":"BID","item_id":1,"amount":500,"req":5}
+bob    <- {"type":"BID_REJECTED","item_id":1,"amount":500,"reason":"already_highest","current_bid":105,"min_next_bid":110,"req":5}
+
+# ERROR CASE 3: invalid field types (amount is a float / a string)
+alice  -> {"type":"BID","item_id":1,"amount":12.5,"req":77}
+alice  <- {"type":"BID_UPDATE","item_id":1,"amount":105,"bidder":"bob","seq":2}
+alice  <- {"type":"ERROR","code":"bad_field","message":"'amount' must be an integer","req":77}
+alice  -> {"type":"BID","item_id":1,"amount":"lots","req":78}
+alice  <- {"type":"ERROR","code":"bad_field","message":"'amount' must be an integer","req":78}
+
+# ERROR CASE 4: malformed JSON and an oversized frame sent by a raw socket
+raw    <- {"type":"ERROR","code":"bad_json","message":"message body is not valid UTF-8 JSON"}
+raw    <- {"type":"ERROR","code":"too_large","message":"message of 10000000 bytes exceeds the 4096-byte limit"}    (then the server closes this connection)
+
+# waiting for the deadline: both watchers are told who won, exactly once
+alice  <- {"type":"AUCTION_CLOSED","item_id":1,"winner":"bob","amount":105,"bid_count":2}
+bob    <- {"type":"AUCTION_CLOSED","item_id":1,"winner":"bob","amount":105,"bid_count":2}
+
+# ERROR CASE 5: a bid after the auction closed is refused
+alice  -> {"type":"BID","item_id":1,"amount":1000,"req":7}
+alice  <- {"type":"BID_REJECTED","item_id":1,"amount":1000,"reason":"auction_closed","current_bid":105,"min_next_bid":110,"req":7}
+
+# serial reference replay: PASS  (2 items, 6 bid decisions: 2 accepted / 4 rejected, 1 closings)

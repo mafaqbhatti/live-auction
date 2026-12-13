@@ -1,0 +1,42 @@
+test_bid_update_goes_to_watchers_only_and_in_order (test_core.ClosingTests) ... ok
+test_closed_without_bids_has_no_winner (test_core.ClosingTests) ... ok
+test_deadline_boundary_bid_exactly_at_deadline_is_refused (test_core.ClosingTests) ... ok
+test_status_is_open_before_deadline (test_core.ClosingTests) ... ok
+test_watching_a_closed_item_returns_closed_snapshot_and_registers_nothing (test_core.ClosingTests) ... ok
+test_winner_announced_exactly_once_to_each_watcher (test_core.ClosingTests) ... ok
+test_many_threads_random_bids_match_serial_replay (test_core.ConcurrencyTests) ... ok
+test_cannot_outbid_yourself (test_core.RuleTests) ... ok
+test_equal_and_lower_bids_refused_higher_needs_increment (test_core.RuleTests) ... ok
+test_first_bid_must_reach_start_price (test_core.RuleTests) ... ok
+test_items_are_independent (test_core.RuleTests) ... ok
+test_unknown_item (test_core.RuleTests) ... ok
+test_closer_thread_announces_without_any_client_activity (test_server_integration.DeadlineTests) ... ok
+test_deadline_global_lock (test_server_integration.DeadlineTests) ... ok
+test_deadline_item_lock (test_server_integration.DeadlineTests) ... ok
+test_100_clients_same_instant_exactly_one_winner (test_server_integration.RaceTests) ... ok
+test_race_with_slow_critical_section (test_server_integration.RaceTests) ... ok
+test_bad_bodies_get_errors_and_connection_survives_until_strike_limit (test_server_robustness.BadInputTests) ... ok
+test_bad_usernames_and_duplicate_login (test_server_robustness.BadInputTests) ... ok
+test_commands_need_login (test_server_robustness.BadInputTests) ... ok
+test_invalid_field_values (test_server_robustness.BadInputTests) ... ok
+test_unknown_and_missing_type (test_server_robustness.BadInputTests) ... ok
+test_unknown_item_is_a_clean_error_without_strike (test_server_robustness.BadInputTests) ... ok
+test_half_body_then_silence_times_out (test_server_robustness.FramingTests) ... ok
+test_half_header_then_silence_times_out (test_server_robustness.FramingTests) ... ok
+test_http_garbage_is_refused (test_server_robustness.FramingTests) ... ok
+test_message_just_over_limit_refused_just_under_accepted (test_server_robustness.FramingTests) ... ok
+test_message_sent_one_byte_at_a_time (test_server_robustness.FramingTests) ... ok
+test_oversized_length_is_refused_and_connection_closed (test_server_robustness.FramingTests) ... ok
+test_two_messages_in_one_segment (test_server_robustness.FramingTests) ... ok
+test_zero_length_frame_is_a_strike_not_a_crash (test_server_robustness.FramingTests) ... ok
+test_abrupt_disconnects_do_not_hurt_the_server (test_server_robustness.LivenessTests) ... ok
+test_connection_limit (test_server_robustness.LivenessTests) ... ok
+test_idle_client_dropped_but_pinging_client_survives (test_server_robustness.LivenessTests) ... ok
+test_quit_says_bye (test_server_robustness.LivenessTests) ... ok
+test_silent_connection_dropped_before_login (test_server_robustness.LivenessTests) ... ok
+test_frozen_watcher_cannot_delay_other_clients (test_server_robustness.SlowClientTests) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 19.658s
+
+OK
