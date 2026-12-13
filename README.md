@@ -4,9 +4,6 @@ A multithreaded TCP auction server: many bidders connect at once, watch items an
 highest valid bid wins when the item's deadline passes. Pure Python 3.10+ standard library
 (matplotlib only for the charts).
 
-> **Fill in before submitting:** `docs/HARDWARE_SPEC.md` (your CPU / RAM / GPU / OS - all `<<...>>`
-> placeholders), the `[FILL]` items in `docs/DESIGN_NOTE.md`, and `docs/CONTRIBUTION_LOG.md`.
-
 ## Layout
 
 ```
