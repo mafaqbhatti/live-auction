@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.idea/
+# raw audit logs from failed benchmark runs can be large
+results/FAILED_audit_*.jsonl
