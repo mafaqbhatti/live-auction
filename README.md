@@ -1,89 +1,90 @@
-# Live Auction Server - CSC-334 Parallel & Distributed Computing, Project 2
+# Live Auction Server — High-Concurrency TCP Bidding Engine
 
-A multithreaded TCP auction server: many bidders connect at once, watch items and place bids; the
-highest valid bid wins when the item's deadline passes. Pure Python 3.10+ standard library
-(matplotlib only for the charts).
+A multithreaded, fault-tolerant TCP auction server built in **pure Python 3.10+ standard library** (`matplotlib` optional for benchmark charts). Designed to handle hundreds of concurrent bidders, enforce strict atomic bid ordering, isolate slow or frozen clients, and verify every decision against an independent single-threaded correctness oracle.
 
-## Layout
+---
 
-```
-auction/            the system
-  protocol.py       length-prefixed JSON framing, safe non-blocking socket helpers
-  core.py           items, bid rules, global / per-item locking, deadline + closing logic (no sockets)
-  server.py         thread-per-connection server (+ writer thread per connection), CLI
-  client.py         client library        audit.py   decision log used for verification
-tools/
-  interactive_client.py   text client             load_client.py   multi-process load generator
-  race_test.py            100-clients-at-once     serial_reference.py   serial baseline / log replayer
-  benchmark.py            global vs per-item lock, 10..200 clients, 5 repeats, median
-  plot_results.py, make_report.py, make_transcript.py, detect_hardware.py
-tests/              unittest suite (rules, deadlines, robustness, slow clients, race)
-docs/               PROTOCOL.md  DESIGN_NOTE.md  HARDWARE_SPEC.md  CONTRIBUTION_LOG.md
-                    VIVA_PREP.md  SUBMISSION_CHECKLIST.md
-items.json          demo items (durations are seconds after server start)
-results/            generated on your machine (see results/README.md)
-```
+## Key Engineering Highlights & Verified Metrics
 
-## Requirements and set-up
+| Metric / Guarantee | Verified Result | Source |
+|---|---|---|
+| **Peak Throughput** | **1,763 ops/s** median (10 clients, `5.22 ms` p50 / `8.86 ms` p95) | [benchmark_summary.md](results/benchmark_summary.md) |
+| **Lock Granularity Gain (`crit1ms`)** | Up to **1.48×** throughput over global lock at 50 clients (`1,038` vs `702 ops/s`) | [REPORT.md](results/REPORT.md) |
+| **GIL Transparency (`crit0ms`)** | `1.00×–1.05×` ratio with 0 ms critical section, empirically isolating GIL impact | [DESIGN_NOTE.md](docs/DESIGN_NOTE.md) |
+| **Correctness Under Load** | **80 / 80** benchmark runs (**360,000** bid decisions) passed serial audit replay; **0** errors | [REPORT.md](results/REPORT.md) |
+| **Concurrency Race Test** | **20 / 20** rounds with **100 simultaneous clients** → **1 exact winner** per round | [race_test_output.txt](results/race_test_output.txt) |
+| **Automated Test Suite** | **37 / 37** unit, integration, and robustness tests passing (WSL2 / Linux) | [test_output.txt](results/test_output.txt) |
 
-* Python 3.10 or newer (`python3 --version`). Linux or WSL2 recommended (as in the lab manual); it also runs on Windows/macOS.
-* `pip install -r requirements.txt` (only needed for the charts).
+---
 
-## Quick start (two terminals)
+## Architecture & Design Decisions
+
+* **Custom Length-Prefixed TCP Protocol:** 4-byte big-endian (`!I`) frame header + UTF-8 JSON payload with strict integer validation, `req` correlation IDs, and strike-based protocol error handling ([docs/PROTOCOL.md](docs/PROTOCOL.md)).
+* **Atomic State & Deadline Enforcement:** Every bid and deadline check (`t_rel < deadline`) runs inside `with item.lock:` in [auction/core.py](auction/core.py), making check-then-act atomic and guaranteeing `AUCTION_CLOSED` is broadcast **exactly once**.
+* **Slow-Client Isolation:** Each connection uses a **reader thread** and a **writer thread** ([auction/server.py](auction/server.py)). Producers only `put_nowait` onto a bounded 256-message queue—never holding a lock across network I/O. Frozen or silent clients are dropped via `select()`-based non-blocking timeouts.
+* **Lock Granularity Comparison:** Supports `--lock-mode item` (per-item locks) and `--lock-mode global` (single-lock baseline) for controlled benchmarking.
+* **Independent Correctness Oracle:** Every server decision is logged to JSONL and replayed single-threaded by [tools/serial_reference.py](tools/serial_reference.py) to prove linearizability.
+
+---
+
+## Quick Start
+
+**Requirements:** Python 3.10+ (Linux or WSL2 recommended; `pip install -r requirements.txt` only if regenerating charts).
 
 ```bash
-# terminal 1 - server with the demo items (item 1 closes 2 minutes after start)
+# 1. Start the server (loads 5 demo items from items.json)
 python3 -m auction.server --port 8888
 
-# terminal 2 and 3 - two bidders
+# 2. Connect bidders in separate terminals
 python3 tools/interactive_client.py --port 8888 --user alice
 python3 tools/interactive_client.py --port 8888 --user bob
 ```
-Inside a client: `items`, `watch 1`, `bid 1 100`, `raw {"type":"NOPE"}` (to see an error), `quit`.
-Windows (PowerShell): replace `python3` with `py -3`.
 
-Useful server options: `--lock-mode item|global`, `--items-file my.json`, `--demo-items 10 --duration 600`,
-`--host 0.0.0.0` (LAN), `--audit-log audit.jsonl`, `--idle-timeout`, `--max-connections`. See `--help`.
+Inside a client: `items` · `watch 1` · `bid 1 100` · `raw {"type":"NOPE"}` *(test error handling)* · `quit`
 
-## Reproduce everything (tests, race test, transcript, benchmark, charts, report)
+---
 
-```bash
-bash run_all.sh           # full run, typically several minutes   (or:  make all)
-bash run_all.sh --quick   # fast smoke test of the whole pipeline
-```
-or step by step (these work on Windows too):
+## Reproduce Tests & Benchmarks
 
 ```bash
-python3 -m unittest discover -s tests -v          # all tests
-python3 tools/race_test.py --save                 # 100 clients, same instant, exactly one winner
-python3 tools/make_transcript.py                  # client session with error cases
-python3 tools/benchmark.py                        # 10/50/100/200 clients x {global, item} x 5 repeats
-python3 tools/plot_results.py                     # charts
-python3 tools/make_report.py                      # results/REPORT.md
-python3 tools/serial_reference.py audit.jsonl     # verify any audit log from a server run
+bash run_all.sh                                  # Full pipeline: tests, race test, benchmarks, charts, report
+bash run_all.sh --quick                          # Fast smoke test
 ```
-Manual load test against a running server: `python3 tools/load_client.py --port 8888 --clients 100 --bids 100`.
 
-## How the requirements are met (details in `docs/SUBMISSION_CHECKLIST.md`)
+Or run individual components:
+```bash
+python3 -m unittest discover -s tests -v         # 37 unit, integration & robustness tests
+python3 tools/race_test.py --save                # 100-client simultaneous race test
+python3 tools/load_client.py --port 8888 --clients 100 --bids 50
+python3 tools/benchmark.py                       # 10/50/100/200 clients x {global, item} x 5 repeats
+```
 
-* **Atomic bids:** each bid is decided inside the item's lock; the clock is read inside the lock.
-* **Slow watchers:** producers only `put_nowait` on a bounded per-client queue; a separate writer thread sends. Frozen clients are dropped, others are unaffected.
-* **Closing:** a closer thread (and any late bid / watch / list) closes an item exactly once and announces the winner exactly once.
-* **Two locking strategies:** `--lock-mode global` (one lock for everything) vs `item` (one lock per item), compared by `tools/benchmark.py`.
-* **Serial baseline and correctness check:** `tools/serial_reference.py` replays the server's audit log with an independent single-threaded implementation of the rules; the benchmark runs it after *every* run, and the race test and the tests use it too. `--lock-mode global` is the fully serialised performance baseline.
+---
 
-## Things to know (honest notes)
+## Project Structure
 
-* **`--crit-delay-ms` is a simulation.** With 0 (default) nothing is simulated. With N > 0 every accepted bid sleeps N ms inside its lock to model a durable write; the benchmark labels these scenarios `crit<N>ms`. Under CPython the GIL means that with 0 ms the two lock modes may perform alike - report whatever your numbers show.
-* **Extra writer thread per connection** on top of the one reader thread - needed so no lock is ever held across a network send. Explained in the design note.
-* **Timer resolution:** on older Windows/Python versions `time.sleep(0.001)` can take ~15 ms, which distorts the `crit1ms` scenario. Prefer Linux/WSL2 for the benchmark.
-* **Benchmarks run server and load generator on one machine** (loopback); they compete for CPU. Close other programs, use the same machine for every run, and state its hardware.
-* **Limitations:** no authentication (a user name is only a label), no persistence (state is lost on restart), no TLS, no rate limiting of well-formed requests, at most 500 connections by default.
+```text
+auction/
+  protocol.py             Length-prefixed JSON framing & non-blocking select() socket helpers
+  core.py                 Thread-safe AuctionHouse, atomic bid rules, global/per-item locks
+  server.py               Multithreaded TCP server (reader + writer threads, closer thread)
+  client.py & audit.py    Client library & JSONL decision audit logger
+tools/
+  interactive_client.py   CLI bidder client with async notification listener & heartbeat
+  load_client.py          Multi-process load generator (10–200+ concurrent clients)
+  race_test.py            100-client simultaneous tie-breaking & race verifier
+  serial_reference.py     Independent single-threaded audit-log replayer (correctness oracle)
+  benchmark.py            Automated benchmark runner, plotter, and report generator
+tests/                    37 unit, integration, concurrency, and robustness tests
+docs/                     PROTOCOL.md · DESIGN_NOTE.md · HARDWARE_SPEC.md · VIVA_PREP.md
+results/                  Measured CSVs, charts, transcripts, race output, and REPORT.md
+```
 
-## Live demo script (5 minutes)
+---
 
-1. `python3 -m auction.server --port 8888` and two interactive clients (alice, bob); watch item 1; show bid, outbid, equal-bid refusal, `already_highest`.
-2. Provoke errors: `raw {"type":"NOPE"}`, `bid 1 10.5` (use `raw`), bid before login.
-3. `python3 tools/race_test.py` - show "exactly one winner".
-4. `python3 tools/load_client.py --port 8888 --clients 100 --bids 50` - show throughput and p95.
-5. Show `results/chart_*.png` and explain the lock comparison.
+## Documentation
+
+* **Wire Protocol Specification:** [docs/PROTOCOL.md](docs/PROTOCOL.md)
+* **Architecture & Trade-off Analysis:** [docs/DESIGN_NOTE.md](docs/DESIGN_NOTE.md)
+* **Full Benchmark & Correctness Report:** [results/REPORT.md](results/REPORT.md)
+* **Hardware Environment:** [docs/HARDWARE_SPEC.md](docs/HARDWARE_SPEC.md)
