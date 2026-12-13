@@ -1,0 +1,7 @@
+[
+  {"item_id": 1, "name": "Vintage film camera",      "start_price": 100, "min_increment": 5,  "duration": 120},
+  {"item_id": 2, "name": "Signed cricket bat",       "start_price": 250, "min_increment": 10, "duration": 180},
+  {"item_id": 3, "name": "Hand-knotted rug",         "start_price": 400, "min_increment": 25, "duration": 240},
+  {"item_id": 4, "name": "First-edition novel",      "start_price": 50,  "min_increment": 1,  "duration": 300},
+  {"item_id": 5, "name": "Mechanical keyboard",      "start_price": 80,  "min_increment": 2,  "duration": 600}
+]
