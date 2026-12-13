@@ -1,0 +1,3 @@
+# The server, clients, tests and benchmark use ONLY the Python standard library (Python 3.10+).
+# matplotlib is needed only for tools/plot_results.py (the charts).
+matplotlib>=3.5
